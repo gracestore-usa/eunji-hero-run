@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>용사 노은지 달린다</title>
-<meta name="claude:search" content="폰 세로 화면용 횡스크롤 러너 게임이에요. 은색 판금 갑옷을 입고 올림머리에 둥근 안경을 쓴 여자 용사가 밤의 꿈속 길을 달리며 왼쪽 탭으로 점프하고 오른쪽 탭으로 장검을 휘둘러 먼지 뭉치·양말 괴물 같은 생활 몬스터를 베요. 헤어롤 뿔을 단 마왕 엄마 보스가 국자와 잔소리 말풍선을 던져요. 끝없이 달리는 점프 액션 게임.">
+<meta name="claude:search" content="폰 세로 화면용 횡스크롤 러너 게임이에요. 은색 판금 갑옷을 입고 올림머리에 둥근 안경을 쓴 여자 용사가 한 손엔 작은 보물 상자를 들고 밤의 꿈속 길을 달리며 왼쪽 탭으로 점프하고 오른쪽 탭으로 장검을 휘둘러 먼지 뭉치·양말 괴물 같은 생활 몬스터를 베요. 헤어롤 뿔을 단 마왕 엄마 보스가 국자와 잔소리 말풍선을 던져요. 끝없이 달리는 점프 액션 게임.">
 <meta name="description" content="꿈속 용사 노은지! 생활 몬스터를 베고 마왕 엄마의 잔소리를 피해 달려요.">
 <meta property="og:title" content="용사 노은지 달린다">
 <meta property="og:description" content="몇 m까지 갈 수 있을까? 최고 점수에 도전해 보세요.">
@@ -375,24 +375,32 @@ function drawBG(dt){
   ctx.fillStyle = '#2b1d40'; ctx.fillRect(0, GROUND + 40, W, H - GROUND - 40);
 }
 
-// 갑옷 은지: 노아님 일러스트(배경 제거, 전신)를 그대로 쓰고 다리·들썩임·베기 효과는 코드로 움직임
+// 갑옷 은지: 노아님 일러스트(보물 상자·장검, 배경 제거)를 몸·왼다리·오른다리 세 조각으로 나눠, 다리를 번갈아 들며 달리게 함
 const SPR = new Image(); SPR.src = 'eunji.png';
-const SH = 92, SW = SH * 210 / 344, LEG = 12;
+const FW = 204, FH = 375, SK = 116 / FH, FX = 88.5, PY = 270.75, PL = 66.5, PR = 110.25;
+function drawLeg(i, px, up, rot){
+  ctx.save(); ctx.translate(px, PY - up); ctx.rotate(rot);
+  ctx.drawImage(SPR, i * FW, 0, FW, FH, -px, -PY, FW, FH);
+  ctx.restore();
+}
 function drawEunji(p, k=1){
   const x = p.x, y = p.y, run = p.onGround ? Math.sin(p.run * 2.2) : 0;
   if (p.inv > 0 && Math.floor(t * 20) % 2) return;
   ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
-  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(0, (GROUND - y) / k + 2, 20, 4, 0, 0, 7); ctx.fill();
-  // 다리 (검은 바지 + 쇠 장화)
-  const l1 = p.onGround ? run * 7 : -5, l2 = p.onGround ? -run * 7 : 6;
-  ctx.fillStyle = '#25212f'; rr(-9 + l1, -LEG - 6, 8, LEG + 6, 3); ctx.fill(); rr(1 + l2, -LEG - 6, 8, LEG + 6, 3); ctx.fill();
-  ctx.fillStyle = '#9d9ab2'; rr(-10 + l1, -7, 11, 8, 3); ctx.fill(); rr(0 + l2, -7, 11, 8, 3); ctx.fill();
-  // 몸 (그림) — 달릴 때 들썩, 벨 때 앞으로 숙이며 내딛기
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(0, (GROUND - y) / k + 2, 22, 4, 0, 0, 7); ctx.fill();
+  // 달릴 때 들썩, 벨 때 앞으로 숙이며 내딛기
   const atk = p.atk > 0 ? Math.sin((1 - p.atk / 0.22) * Math.PI) : 0;
   const bob = p.onGround ? -Math.abs(run) * 2.5 : 0;
-  const tilt = atk * 0.22 + (p.onGround ? run * 0.035 : -0.05);
-  ctx.translate(atk * 7, -LEG + bob); ctx.rotate(tilt);
-  if (SPR.complete && SPR.naturalWidth) ctx.drawImage(SPR, -SW / 2, -SH, SW, SH);
+  const tilt = atk * 0.2 + (p.onGround ? run * 0.03 : -0.05);
+  ctx.translate(atk * 7, 0); ctx.rotate(tilt);
+  if (SPR.complete && SPR.naturalWidth) {
+    ctx.scale(SK, SK); ctx.translate(-FX, -FH);
+    const g = p.onGround;
+    // 다리는 땅에 붙이고(든 다리만 올림), 몸만 들썩
+    drawLeg(1, PL, g ? Math.max(0, run) * 26 : 34, g ? -Math.max(0, run) * 0.14 : -0.18);
+    drawLeg(2, PR, g ? Math.max(0, -run) * 26 : 12, g ? Math.max(0, -run) * 0.14 : 0.1);
+    ctx.drawImage(SPR, 0, 0, FW, FH, 0, bob / SK, FW, FH);
+  }
   ctx.restore();
   // 베기 효과
   if (p.atk > 0 && k === 1) {
