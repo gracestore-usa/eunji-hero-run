@@ -135,12 +135,17 @@ cv.addEventListener('pointerdown', e => {
   if (state === 'over') {
     if (performance.now() - overAt < 600) return;
     if (inRect(p, OVER_BTN.retry)) start();
-    else if (inRect(p, OVER_BTN.share)) share();
-    else if (inRect(p, OVER_BTN.watch)) window.open(CHANNEL_URL, '_blank');
     return;
   }
   if (p.x < W / 2) doJump(); else doAttack();
 }, { passive: false });
+// 공유·채널 열기는 손을 뗄 때 처리 (폰 크롬은 누르는 순간의 새 창을 팝업으로 막음)
+cv.addEventListener('pointerup', e => {
+  if (state !== 'over' || performance.now() - overAt < 600) return;
+  const p = toGame(e);
+  if (inRect(p, OVER_BTN.share)) share();
+  else if (inRect(p, OVER_BTN.watch)) { const w = window.open(CHANNEL_URL, '_blank'); if (!w) location.href = CHANNEL_URL; }
+});
 window.addEventListener('keydown', e => {
   if (e.repeat) return;
   const k = e.key;
