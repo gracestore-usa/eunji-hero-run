@@ -55,6 +55,10 @@ function placeAd(){
 }
 let adShown = false;
 function syncAd(){
+  if (!adEl.querySelector('iframe')) {   // 배너가 다른 자리에 붙었으면 결과 화면 자리로 옮김
+    const f = document.querySelector('iframe[src*="coupang"]');
+    if (f) adEl.insertBefore(f, adEl.querySelector('p'));
+  }
   const show = state === 'over' && !!adEl.querySelector('iframe');   // 배너가 실제로 떴을 때만 배너+문구 표시
   if (show !== adShown) { adShown = show; adEl.style.visibility = show ? 'visible' : 'hidden'; if (show) placeAd(); }
 }
