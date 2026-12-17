@@ -14,10 +14,19 @@
   html,body{margin:0;height:100%;background:#1b1238;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
   body{display:flex;align-items:center;justify-content:center}
   canvas{display:block;touch-action:none}
+  #ad{position:fixed;left:0;top:0;width:320px;transform-origin:0 0;visibility:hidden;text-align:center;z-index:2}
+  #ad p{margin:4px 0 0;font:11px/1.4 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:#cfc6e8}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="ad">
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+try { new PartnersCoupang.G({"id":1068453,"template":"carousel","trackingCode":"AF7231542","subId":"0gracelee0","width":"320","height":"100","tsource":""}); } catch (e) {}
+</script>
+<p>이 포스팅은 쿠팡 파트너스 활동의 일환으로,<br>이에 따른 일정액의 수수료를 제공받습니다.</p>
+</div>
 <script>
 (() => {
 'use strict';
@@ -37,7 +46,19 @@ function resize(){
   cv.width = Math.round(W * scale * dpr);
   cv.height = Math.round(H * scale * dpr);
 }
-window.addEventListener('resize', resize);
+const adEl = document.getElementById('ad');
+const AD_TOP = 466;
+function placeAd(){
+  const r = cv.getBoundingClientRect();
+  const s = Math.min(1, (r.width - 8) / 320, ((H - AD_TOP) * scale - 6) / 136);
+  adEl.style.transform = `translate(${r.left + (r.width - 320 * s) / 2}px, ${r.top + AD_TOP * scale}px) scale(${s})`;
+}
+let adShown = false;
+function syncAd(){
+  const show = state === 'over' && !!adEl.querySelector('iframe');   // 배너가 실제로 떴을 때만 배너+문구 표시
+  if (show !== adShown) { adShown = show; adEl.style.visibility = show ? 'visible' : 'hidden'; if (show) placeAd(); }
+}
+window.addEventListener('resize', () => { resize(); placeAd(); });
 resize();
 
 // ---------- sound ----------
@@ -92,9 +113,9 @@ const BTN = {
   mute: { x: 318, y: 12, w: 32, h: 32 },
 };
 const OVER_BTN = {
-  retry: { x: 40, y: 400, w: 280, h: 52 },
-  share: { x: 40, y: 462, w: 280, h: 52 },
-  watch: { x: 40, y: 524, w: 280, h: 52 },
+  retry: { x: 40, y: 300, w: 280, h: 48 },
+  share: { x: 40, y: 354, w: 280, h: 48 },
+  watch: { x: 40, y: 408, w: 280, h: 48 },
 };
 const pressed = { jump: 0, atk: 0 };
 function inRect(p, r){ return p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h; }
@@ -597,15 +618,15 @@ function drawTitle(){
 }
 function drawOver(){
   ctx.fillStyle = 'rgba(14,9,32,.78)'; ctx.fillRect(0, 0, W, H);
-  txt('로그아웃 되었습니다', W / 2, 92, 15, '#9be3ff', 'center', '800');
-  txt('GAME OVER', W / 2, 128, 34, '#fff', 'center', '900', '#c8324a');
-  txt(overMsg, W / 2, 170, 15, '#ffe26a', 'center', '800');
-  ctx.fillStyle = 'rgba(255,255,255,.1)'; rr(40, 196, 280, 176, 18); ctx.fill();
-  txt('점수', W / 2, 222, 14, '#cfc6e8', 'center', '700');
-  txt(String(score), W / 2, 262, 46, '#fff', 'center', '900', '#5b3fd1');
-  txt(Math.floor(dist) + 'm · 몬스터 ' + kills + ' · 펜 ' + penCount, W / 2, 302, 14, '#fff', 'center', '700');
-  txt(newBest ? '★ 새 최고 기록! ★' : '최고 ' + best, W / 2, 330, 15, newBest ? '#ffe26a' : '#cfc6e8', 'center', '800');
-  txt('최고 점수를 쇼츠 댓글로 자랑해 주세요!', W / 2, 356, 12, '#ffd1dc', 'center', '700');
+  txt('로그아웃 되었습니다', W / 2, 50, 15, '#9be3ff', 'center', '800');
+  txt('GAME OVER', W / 2, 84, 32, '#fff', 'center', '900', '#c8324a');
+  txt(overMsg, W / 2, 118, 15, '#ffe26a', 'center', '800');
+  ctx.fillStyle = 'rgba(255,255,255,.1)'; rr(40, 138, 280, 152, 18); ctx.fill();
+  txt('점수', W / 2, 158, 14, '#cfc6e8', 'center', '700');
+  txt(String(score), W / 2, 192, 40, '#fff', 'center', '900', '#5b3fd1');
+  txt(Math.floor(dist) + 'm · 몬스터 ' + kills + ' · 펜 ' + penCount, W / 2, 226, 14, '#fff', 'center', '700');
+  txt(newBest ? '★ 새 최고 기록! ★' : '최고 ' + best, W / 2, 252, 15, newBest ? '#ffe26a' : '#cfc6e8', 'center', '800');
+  txt('최고 점수를 쇼츠 댓글로 자랑해 주세요!', W / 2, 276, 12, '#ffd1dc', 'center', '700');
   const ready = performance.now() - overAt > 600;
   ctx.globalAlpha = ready ? 1 : 0.5;
   const btn = (b, label, c1, c2) => { ctx.fillStyle = c1; rr(b.x, b.y, b.w, b.h, 16); ctx.fill(); txt(label, b.x + b.w / 2, b.y + b.h / 2, 18, c2, 'center', '900'); };
@@ -653,6 +674,7 @@ function frame(now){
   if (state === 'play') { drawHUD(); drawButtons(); }
   if (state === 'title') drawTitle();
   if (state === 'over') drawOver();
+  syncAd();
   drawMute();
   if (glitchT > 0) glitch();
   if (toastT > 0) { toastT -= dt; ctx.fillStyle = 'rgba(0,0,0,.75)'; rr(60, 590, 240, 34, 12); ctx.fill(); txt(toastMsg, W / 2, 607, 13, '#fff'); }
