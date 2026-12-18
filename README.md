@@ -8,3 +8,10 @@
 - 마왕 엄마가 나타나면 국자는 점프로, 잔소리 말풍선은 베기로 버티기
 
 컴퓨터에서는 스페이스(점프), X(베기)로도 할 수 있어요.
+
+## 영어판 (English)
+
+`en/` 폴더가 영어판이에요. 화면 글자·버튼·보스 대사·공유 문구가 영어이고, 쿠팡 배너는 빠져 있어요. 캐릭터 그림은 한국어판의 `eunji.png`를 같이 씁니다.
+
+- 한국어판: https://gracestore-usa.github.io/eunji-hero-run/
+- 영어판: https://gracestore-usa.github.io/eunji-hero-run/en/
