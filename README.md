@@ -11,7 +11,7 @@
 
 ## 영어판 (English)
 
-`en/` 폴더가 영어판이에요. 화면 글자·버튼·보스 대사·공유 문구가 영어이고, 쿠팡 배너는 빠져 있어요. 캐릭터 그림은 한국어판의 `eunji.png`를 같이 씁니다.
+`en/` 폴더가 영어판이에요. 화면 글자·버튼·보스 대사·공유 문구가 영어이고, 쿠팡 배너 대신 끝 화면에 GraceStore USA 상품 사이트로 가는 아마존 버튼과 아마존 안내 문구가 있어요. 캐릭터 그림은 한국어판의 `eunji.png`를 같이 씁니다.
 
 - 한국어판: https://gracestore-usa.github.io/eunji-hero-run/
 - 영어판: https://gracestore-usa.github.io/eunji-hero-run/en/

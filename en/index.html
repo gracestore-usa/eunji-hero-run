@@ -25,6 +25,7 @@
 'use strict';
 const W = 360, H = 640, GROUND = 500;
 const CHANNEL_URL = 'https://www.youtube.com/@today_eunji';
+const SHOP_URL = 'https://gracestore-usa.github.io/';
 const FONT = 'system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
 const cv = document.getElementById('c');
 const ctx = cv.getContext('2d');
@@ -99,6 +100,7 @@ const OVER_BTN = {
   retry: { x: 40, y: 300, w: 280, h: 48 },
   share: { x: 40, y: 354, w: 280, h: 48 },
   watch: { x: 40, y: 408, w: 280, h: 48 },
+  shop: { x: 40, y: 470, w: 280, h: 48 },
 };
 const pressed = { jump: 0, atk: 0 };
 function inRect(p, r){ return p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h; }
@@ -124,6 +126,7 @@ cv.addEventListener('pointerup', e => {
   const p = toGame(e);
   if (inRect(p, OVER_BTN.share)) share();
   else if (inRect(p, OVER_BTN.watch)) { const w = window.open(CHANNEL_URL, '_blank'); if (!w) location.href = CHANNEL_URL; }
+  else if (inRect(p, OVER_BTN.shop)) { const w = window.open(SHOP_URL, '_blank'); if (!w) location.href = SHOP_URL; }
 });
 window.addEventListener('keydown', e => {
   if (e.repeat) return;
@@ -594,6 +597,8 @@ function drawOver(){
   btn(OVER_BTN.retry, 'PLAY AGAIN', '#ffe26a', '#1b1238');
   btn(OVER_BTN.share, 'SHARE SCORE', '#5b3fd1', '#fff');
   btn(OVER_BTN.watch, '▶ WATCH EUNJI\'S STORY', '#e8304a', '#fff');
+  btn(OVER_BTN.shop, '🛒 GRACE\'S AMAZON PICKS', '#ff9900', '#1b1238');
+  txt('As an Amazon Associate I earn from qualifying purchases.', W / 2, 532, 11, '#cfc6e8', 'center', '600');
   ctx.globalAlpha = 1;
 }
 
